@@ -1,0 +1,22 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: realworld-db
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${SA_PASSWORD}
+    ports:
+      - "1433:1433"
+  
+  app:
+    build:
+      context: .
+      dockerfile: Conduit.Api/Dockerfile
+    container_name: realworld-api
+    depends_on:
+      - db
+    environment:
+      - CONNECTIONSTRINGS__DEFAULTCONNECTION=Server=db,1433;Database=ConduitDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True
+    ports:
+      - "5000:80"
+    restart: always
